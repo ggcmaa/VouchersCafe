@@ -16,7 +16,6 @@
       --border-gray: #D1D5DB;
       --text-dark: #1F2937;
       --text-muted: #6B7280;
-      --bg-page: #EEF2F0;
       --card-bg: #FFFFFF;
       --radius-md: 12px;
       --radius-sm: 8px;
@@ -39,7 +38,6 @@
       color: var(--text-dark);
     }
 
-    /* Container responsivo: tela cheia no celular, card centralizado no computador */
     .app-shell {
       width: 100%;
       min-height: 100vh;
@@ -80,7 +78,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Banner Verde Institucional (garante contraste perfeito para logo branca) */
     .brand-banner {
       background: linear-gradient(135deg, var(--cmaa-green) 0%, var(--cmaa-green-dark) 100%);
       color: #FFFFFF;
@@ -105,7 +102,6 @@
       font-weight: 500;
     }
 
-    /* Cabeçalho das telas internas */
     .sub-header {
       background: linear-gradient(135deg, var(--cmaa-green) 0%, var(--cmaa-green-dark) 100%);
       color: #FFFFFF;
@@ -141,7 +137,6 @@
       letter-spacing: 0.2px;
     }
 
-    /* Botão Voltar no Cabeçalho Verde */
     .btn-back {
       width: 38px;
       height: 38px;
@@ -164,7 +159,6 @@
       transform: scale(1.05);
     }
 
-    /* Área de Conteúdo */
     .screen-body {
       padding: 24px;
       flex: 1;
@@ -178,9 +172,10 @@
       }
     }
 
-    /* Barra de Usuário Logado */
     .user-status-bar {
       display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
       justify-content: space-between;
       align-items: center;
       background: var(--cmaa-green-light);
@@ -197,9 +192,16 @@
       gap: 8px;
       color: var(--cmaa-green-dark);
       font-weight: 600;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    }
+
+    .rate-pill {
+      background: #FFFFFF;
+      border: 1px solid rgba(47, 131, 74, 0.25);
+      color: var(--cmaa-green-dark);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
     }
 
     .btn-logout {
@@ -218,7 +220,6 @@
       background: #FEE2E2;
     }
 
-    /* Cards da Home (1 coluna no celular, 2 colunas lado a lado no desktop) */
     .home-cards {
       display: grid;
       grid-template-columns: 1fr;
@@ -311,7 +312,6 @@
       font-weight: 600;
     }
 
-    /* Grid Responsivo de Formulários */
     .form-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -390,7 +390,6 @@
       border-color: var(--cmaa-green);
     }
 
-    /* Linha Matrícula + Botão QR Code */
     .qr-row {
       display: flex;
       gap: 10px;
@@ -422,11 +421,31 @@
       background-color: var(--cmaa-green-dark);
     }
 
-    /* Login Box */
     .login-container {
       max-width: 380px;
       width: 100%;
       margin: 12px auto;
+    }
+
+    .login-links {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: -12px;
+      margin-bottom: 18px;
+    }
+
+    .btn-link {
+      background: none;
+      border: none;
+      color: var(--cmaa-green-dark);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .btn-link:hover {
+      color: var(--cmaa-green);
     }
 
     .btn-primary {
@@ -451,10 +470,9 @@
 
     .btn-primary:disabled {
       opacity: 0.65;
-      cursor: wait;
+      cursor: not-allowed;
     }
 
-    /* Rodapé de Ação dos Formulários */
     .submit-row {
       display: flex;
       align-items: center;
@@ -510,7 +528,6 @@
       cursor: pointer;
     }
 
-    /* Alertas */
     .alert-box {
       padding: 12px 14px;
       border-radius: var(--radius-sm);
@@ -532,7 +549,6 @@
       border: 1px solid #6EE7B7;
     }
 
-    /* Modal QR Code */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -561,8 +577,14 @@
 
     .modal-box h3 {
       font-size: 16px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       color: var(--cmaa-green-dark);
+    }
+
+    .modal-box p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
     }
 
     #qr-reader {
@@ -595,9 +617,13 @@
             <input type="email" id="login-email" class="form-control" placeholder="seu.email@cmaa.ind.br" required />
           </div>
 
-          <div class="form-group" style="margin-bottom: 24px;">
+          <div class="form-group" style="margin-bottom: 20px;">
             <label for="login-password">Senha</label>
             <input type="password" id="login-password" class="form-control" placeholder="••••••••" required />
+          </div>
+
+          <div class="login-links">
+            <button type="button" class="btn-link" onclick="abrirModalEsqueciSenha()">Esqueceu a senha?</button>
           </div>
 
           <button type="submit" id="btn-login-submit" class="btn-primary">Entrar no Sistema</button>
@@ -620,13 +646,15 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
           <span id="logged-user-label">Usuário autenticado</span>
         </div>
-        <button type="button" class="btn-logout" onclick="fazerLogout()">Sair</button>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span id="rate-limit-badge" class="rate-pill">0/50 na última hora</span>
+          <button type="button" class="btn-logout" onclick="fazerLogout()">Sair</button>
+        </div>
       </div>
 
       <div id="home-alert" class="alert-box alert-error"></div>
 
       <div class="home-cards">
-        <!-- Card Vouchers -->
         <div id="card-vouchers" class="menu-card" onclick="abrirTelaVouchers()">
           <div class="menu-card-icon-wrap">
             <svg viewBox="0 0 24 24">
@@ -641,7 +669,6 @@
           <div id="badge-vouchers-lock" class="menu-card-badge" style="display:none;">Acesso não habilitado</div>
         </div>
 
-        <!-- Card Cafés -->
         <div id="card-cafes" class="menu-card" onclick="abrirTelaCafes()">
           <div class="menu-card-icon-wrap">
             <svg viewBox="0 0 24 24">
@@ -713,7 +740,7 @@
 
           <div class="form-group">
             <label for="v-origem">Origem do Voucher <span class="req-star">*</span></label>
-            <select id="v-origem" class="form-control">
+            <select id="v-origem" class="form-control" onchange="validarFormVouchers()">
               <option value="PROPRIO">PRÓPRIO</option>
               <option value="VISITANTE">VISITANTE</option>
               <option value="TERCEIRO">TERCEIRO</option>
@@ -722,8 +749,8 @@
 
           <div class="form-group">
             <label for="v-cc">
-              <span>Centro de Custo (9 dígitos) <span class="req-star">*</span></span>
-              <span id="hint-v-cc" class="field-hint">0/9 dígitos</span>
+              <span id="label-v-cc-text">Centro de Custo (opcional p/ Próprio)</span>
+              <span id="hint-v-cc" class="field-hint">Opcional</span>
             </label>
             <input
               type="text"
@@ -731,7 +758,7 @@
               class="form-control"
               inputmode="numeric"
               maxlength="9"
-              placeholder="Ex: 101020304"
+              placeholder="9 dígitos (obrigatório p/ Visitante/Terceiro)"
               oninput="tratarCentroCusto(this)"
             />
           </div>
@@ -875,13 +902,30 @@
   </div>
 </div>
 
+<!-- MODAL ESQUECEU A SENHA -->
+<div id="reset-modal" class="modal-overlay">
+  <div class="modal-box">
+    <h3>Recuperar Senha</h3>
+    <p>Informe seu e-mail cadastrado para receber o link de redefinição de senha.</p>
+    <div id="reset-alert" class="alert-box"></div>
+    <div class="form-group" style="margin-bottom: 14px; text-align:left;">
+      <input type="email" id="reset-email" class="form-control" placeholder="seu.email@cmaa.ind.br" />
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button type="button" class="btn-primary" style="background:#6B7280;" onclick="fecharModalEsqueciSenha()">Fechar</button>
+      <button type="button" id="btn-send-reset" class="btn-primary" onclick="enviarRecuperacaoSenha()">Enviar Link</button>
+    </div>
+  </div>
+</div>
+
 <script>
-  // =========================================================================
-  // 1. CONFIGURAÇÃO DO SUPABASE
-  // =========================================================================
   const SUPABASE_URL = 'https://bmsexgycpqokxcmdaoyh.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_3Eb-fHptepfnbgZkOVThGQ_3-QheEDQ';
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const MAX_TENTATIVAS_LOGIN = 4;
+  const BLOQUEIO_HORAS = 24;
+  const LIMITE_REGISTROS_HORA = 50;
 
   let perfilAtual = null;
   let html5QrCode = null;
@@ -910,8 +954,128 @@
   }
 
   // =========================================================================
-  // 2. AUTENTICAÇÃO E PERFIL
+  // CONTROLE DE 4 TENTATIVAS E BLOQUEIO DE 24 HORAS
   // =========================================================================
+  async function verificarBloqueioLogin(email) {
+    const chave = email.trim().toLowerCase();
+    const { data } = await sb
+      .from('controle_acesso_login')
+      .select('falhas_consecutivas, bloqueado_ate')
+      .eq('email_chave', chave)
+      .maybeSingle();
+
+    if (data && data.bloqueado_ate) {
+      const ate = new Date(data.bloqueado_ate);
+      const agora = new Date();
+      if (ate > agora) {
+        const horasRestantes = Math.ceil((ate - agora) / (1000 * 60 * 60));
+        return {
+          bloqueado: true,
+          mensagem: `Acesso bloqueado por 24h após ${MAX_TENTATIVAS_LOGIN} tentativas inválidas. Tente novamente em ~${horasRestantes}h.`
+        };
+      }
+    }
+    return { bloqueado: false };
+  }
+
+  async function registrarFalhaLogin(email) {
+    const chave = email.trim().toLowerCase();
+    const { data } = await sb
+      .from('controle_acesso_login')
+      .select('falhas_consecutivas, bloqueado_ate')
+      .eq('email_chave', chave)
+      .maybeSingle();
+
+    const anteriorExpirado = data?.bloqueado_ate && new Date(data.bloqueado_ate) <= new Date();
+    const falhasAtuais = anteriorExpirado ? 0 : (data?.falhas_consecutivas || 0);
+    const novasFalhas = falhasAtuais + 1;
+
+    let bloqueadoAte = null;
+    if (novasFalhas >= MAX_TENTATIVAS_LOGIN) {
+      const limite = new Date(Date.now() + BLOQUEIO_HORAS * 60 * 60 * 1000);
+      bloqueadoAte = limite.toISOString();
+    }
+
+    await sb.from('controle_acesso_login').upsert({
+      email_chave: chave,
+      falhas_consecutivas: novasFalhas,
+      bloqueado_ate: bloqueadoAte,
+      atualizado_em: new Date().toISOString()
+    }, { onConflict: 'email_chave' });
+
+    if (bloqueadoAte) {
+      return `Você atingiu ${MAX_TENTATIVAS_LOGIN} tentativas inválidas. Acesso bloqueado por 24 horas.`;
+    }
+    const restantes = MAX_TENTATIVAS_LOGIN - novasFalhas;
+    return `Usuário ou senha inválidos. Tentativa ${novasFalhas} de ${MAX_TENTATIVAS_LOGIN} (${restantes} restante(s) antes do bloqueio de 24h).`;
+  }
+
+  async function resetarTentativasLogin(email) {
+    const chave = email.trim().toLowerCase();
+    await sb.from('controle_acesso_login').upsert({
+      email_chave: chave,
+      falhas_consecutivas: 0,
+      bloqueado_ate: null,
+      atualizado_em: new Date().toISOString()
+    }, { onConflict: 'email_chave' });
+  }
+
+  // =========================================================================
+  // ESQUECEU A SENHA (SUPABASE AUTH RESET EMAIL)
+  // =========================================================================
+  function abrirModalEsqueciSenha() {
+    const loginEmail = document.getElementById('login-email').value.trim();
+    document.getElementById('reset-email').value = loginEmail;
+    document.getElementById('reset-alert').style.display = 'none';
+    document.getElementById('reset-modal').classList.add('open');
+  }
+
+  function fecharModalEsqueciSenha() {
+    document.getElementById('reset-modal').classList.remove('open');
+  }
+
+  async function enviarRecuperacaoSenha() {
+    const email = document.getElementById('reset-email').value.trim();
+    if (!email) {
+      mostrarAlerta('reset-alert', 'Digite seu e-mail para enviar o link de recuperação.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('btn-send-reset');
+    btn.disabled = true;
+    btn.textContent = 'Enviando...';
+
+    const { error } = await sb.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.href
+    });
+
+    btn.disabled = false;
+    btn.textContent = 'Enviar Link';
+
+    if (error) {
+      mostrarAlerta('reset-alert', 'Não foi possível enviar o e-mail: ' + error.message, 'error');
+      return;
+    }
+
+    mostrarAlerta('reset-alert', 'Link de recuperação enviado! Verifique sua caixa de entrada e spam.', 'success');
+  }
+
+  // =========================================================================
+  // AUTENTICAÇÃO E PERFIL
+  // =========================================================================
+  async function atualizarContadorHora(userId) {
+    const umaHoraAtras = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+
+    const [{ count: qtdV }, { count: qtdC }] = await Promise.all([
+      sb.from('entregas_vouchers').select('*', { count: 'exact', head: true }).eq('registrado_por', userId).gte('criado_em', umaHoraAtras),
+      sb.from('entregas_cafes').select('*', { count: 'exact', head: true }).eq('registrado_por', userId).gte('criado_em', umaHoraAtras)
+    ]);
+
+    const total = (qtdV || 0) + (qtdC || 0);
+    document.getElementById('rate-limit-badge').textContent = `${total}/${LIMITE_REGISTROS_HORA} na última hora`;
+    return total;
+  }
+
   async function carregarPerfilEValidar(user) {
     try {
       const { data: perfil, error } = await sb
@@ -943,6 +1107,7 @@
 
       perfilAtual = perfil;
       document.getElementById('logged-user-label').textContent = perfil.nome || perfil.email;
+      await atualizarContadorHora(user.id);
 
       const cardVouchers = document.getElementById('card-vouchers');
       const badgeVouchers = document.getElementById('badge-vouchers-lock');
@@ -969,6 +1134,12 @@
     const password = document.getElementById('login-password').value;
     const btn = document.getElementById('btn-login-submit');
 
+    const statusBloqueio = await verificarBloqueioLogin(email);
+    if (statusBloqueio.bloqueado) {
+      mostrarAlerta('login-alert', statusBloqueio.mensagem);
+      return;
+    }
+
     btn.disabled = true;
     btn.textContent = 'Validando...';
 
@@ -978,10 +1149,12 @@
     btn.textContent = 'Entrar no Sistema';
 
     if (error) {
-      mostrarAlerta('login-alert', 'Usuário ou senha inválidos.');
+      const msgFalha = await registrarFalhaLogin(email);
+      mostrarAlerta('login-alert', msgFalha);
       return;
     }
 
+    await resetarTentativasLogin(email);
     await carregarPerfilEValidar(data.user);
   });
 
@@ -993,7 +1166,7 @@
   }
 
   // =========================================================================
-  // 3. NAVEGAÇÃO
+  // NAVEGAÇÃO
   // =========================================================================
   function abrirTelaVouchers() {
     if (!perfilAtual || !perfilAtual.acesso_vouchers) {
@@ -1016,16 +1189,16 @@
   }
 
   // =========================================================================
-  // 4. VALIDAÇÕES RIGOROSAS (NOME, MOTIVO E CENTRO DE CUSTO 9 DÍGITOS)
+  // VALIDAÇÕES (NOME, MOTIVO E CENTRO DE CUSTO CONDICIONAL A 'PROPRIO')
   // =========================================================================
   function tratarCentroCusto(input) {
-    // Mantém apenas dígitos e limita a 9 caracteres
     input.value = input.value.replace(/\D/g, '').slice(0, 9);
     validarFormVouchers();
   }
 
   function validarFormVouchers() {
     const nomeEl = document.getElementById('v-nome');
+    const origem = document.getElementById('v-origem').value;
     const ccEl = document.getElementById('v-cc');
     const motivoEl = document.getElementById('v-motivo');
 
@@ -1033,7 +1206,11 @@
     const cc = ccEl.value.trim();
     const motivo = motivoEl.value.trim();
 
+    const ehProprio = origem === 'PROPRIO';
+    const ccObrigatorio = !ehProprio;
+
     const hintNome = document.getElementById('hint-v-nome');
+    const labelCc = document.getElementById('label-v-cc-text');
     const hintCc = document.getElementById('hint-v-cc');
     const hintMotivo = document.getElementById('hint-v-motivo');
 
@@ -1041,24 +1218,33 @@
     const btnIcon = document.getElementById('v-btn-icon');
 
     const nomeValido = nome.length > 0;
-    const ccValido = /^\d{9}$/.test(cc);
+    const ccValido = ehProprio
+      ? (cc.length === 0 || /^\d{9}$/.test(cc))
+      : /^\d{9}$/.test(cc);
     const motivoValido = motivo.length > 0;
 
-    // Feedback visual por campo
+    labelCc.innerHTML = ccObrigatorio
+      ? 'Centro de Custo (9 dígitos) <span class="req-star">*</span>'
+      : 'Centro de Custo (9 dígitos - opcional p/ Próprio)';
+
     hintNome.textContent = nomeValido ? 'OK' : 'Obrigatório';
     hintNome.className = `field-hint ${nomeValido ? 'valid' : 'invalid'}`;
     nomeEl.classList.toggle('input-valid', nomeValido);
 
-    hintCc.textContent = `${cc.length}/9 dígitos`;
-    hintCc.className = `field-hint ${ccValido ? 'valid' : (cc.length > 0 ? 'invalid' : '')}`;
-    ccEl.classList.toggle('input-valid', ccValido);
-    ccEl.classList.toggle('input-error', cc.length > 0 && !ccValido);
+    if (ehProprio) {
+      hintCc.textContent = cc.length === 0 ? 'Opcional' : `${cc.length}/9 dígitos`;
+      hintCc.className = `field-hint ${ccValido ? (cc.length === 9 ? 'valid' : '') : 'invalid'}`;
+    } else {
+      hintCc.textContent = `${cc.length}/9 dígitos`;
+      hintCc.className = `field-hint ${ccValido ? 'valid' : 'invalid'}`;
+    }
+    ccEl.classList.toggle('input-valid', cc.length === 9 && ccValido);
+    ccEl.classList.toggle('input-error', !ccValido);
 
     hintMotivo.textContent = motivoValido ? 'OK' : 'Obrigatório';
     hintMotivo.className = `field-hint ${motivoValido ? 'valid' : 'invalid'}`;
     motivoEl.classList.toggle('input-valid', motivoValido);
 
-    // Mensagem dinâmica no botão conforme regra pendente
     if (!nomeValido) {
       btnStatus.textContent = 'Insira o Nome';
       btnStatus.classList.remove('ready');
@@ -1069,7 +1255,7 @@
     }
 
     if (!ccValido) {
-      btnStatus.textContent = 'Centro de Custo (9 dígitos)';
+      btnStatus.textContent = ccObrigatorio ? 'Centro de Custo (9 dígitos)' : 'CC deve ter 9 dígitos';
       btnStatus.classList.remove('ready');
       btnStatus.disabled = true;
       btnIcon.classList.remove('ready');
@@ -1145,14 +1331,25 @@
   }
 
   // =========================================================================
-  // 5. GRAVAÇÃO NO SUPABASE
+  // GRAVAÇÃO NO SUPABASE COM LIMITE DE 50 REGISTROS POR HORA
   // =========================================================================
+  async function checarLimiteHoraCliente() {
+    if (!perfilAtual?.id) return false;
+    const total = await atualizarContadorHora(perfilAtual.id);
+    return total >= LIMITE_REGISTROS_HORA;
+  }
+
   document.getElementById('form-vouchers').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!perfilAtual?.acesso_vouchers) return;
 
     if (!validarFormVouchers()) {
-      mostrarAlerta('voucher-alert', 'Preencha Nome, Motivo e o Centro de Custo com exatamente 9 dígitos.', 'error');
+      mostrarAlerta('voucher-alert', 'Verifique Nome, Motivo e Centro de Custo conforme a origem selecionada.', 'error');
+      return;
+    }
+
+    if (await checarLimiteHoraCliente()) {
+      mostrarAlerta('voucher-alert', `Limite de ${LIMITE_REGISTROS_HORA} registros por hora atingido para este usuário.`, 'error');
       return;
     }
 
@@ -1160,12 +1357,14 @@
     btnStatus.disabled = true;
     btnStatus.textContent = 'Salvando...';
 
+    const ccVal = document.getElementById('v-cc').value.trim();
+
     const payload = {
       data_liberacao: document.getElementById('v-data').value,
       matricula: document.getElementById('v-matricula').value.trim(),
       nome_colaborador: document.getElementById('v-nome').value.trim(),
       origem_voucher: document.getElementById('v-origem').value,
-      centro_custo: document.getElementById('v-cc').value.trim(),
+      centro_custo: ccVal.length > 0 ? ccVal : null,
       unidade: document.getElementById('v-unidade').value,
       motivo: document.getElementById('v-motivo').value.trim(),
       quantidade: parseInt(document.getElementById('v-qtd').value, 10) || 1,
@@ -1180,6 +1379,7 @@
       return;
     }
 
+    await atualizarContadorHora(perfilAtual.id);
     mostrarAlerta('voucher-alert', 'Voucher registrado com sucesso!', 'success');
     document.getElementById('v-matricula').value = '';
     document.getElementById('v-nome').value = '';
@@ -1195,6 +1395,11 @@
 
     if (!validarFormCafes()) {
       mostrarAlerta('cafe-alert', 'Preencha a Matrícula e o Nome do colaborador(a) antes de salvar.', 'error');
+      return;
+    }
+
+    if (await checarLimiteHoraCliente()) {
+      mostrarAlerta('cafe-alert', `Limite de ${LIMITE_REGISTROS_HORA} registros por hora atingido para este usuário.`, 'error');
       return;
     }
 
@@ -1220,6 +1425,7 @@
       return;
     }
 
+    await atualizarContadorHora(perfilAtual.id);
     mostrarAlerta('cafe-alert', 'Garrafa(s) de café registrada(s) com sucesso!', 'success');
     document.getElementById('c-matricula').value = '';
     document.getElementById('c-nome').value = '';
@@ -1227,7 +1433,7 @@
   });
 
   // =========================================================================
-  // 6. LEITOR DE QR CODE
+  // LEITOR QR CODE
   // =========================================================================
   function iniciarLeitorQR(targetInputId) {
     const modal = document.getElementById('qr-modal');
