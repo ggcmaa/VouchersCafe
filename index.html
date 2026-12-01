@@ -4,57 +4,71 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CMAA - Controle de Vouchers e Cafés</title>
-  <!-- Supabase JS SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- Leitor de QR Code via Câmera -->
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     :root {
       --cmaa-green: #2F834A;
-      --cmaa-green-dark: #246639;
+      --cmaa-green-dark: #1E5C32;
+      --cmaa-green-light: #EAF5EE;
       --cmaa-lime: #C5D94D;
-      --cmaa-pink-disabled: #C95B7A;
+      --cmaa-disabled: #C95B7A;
       --border-gray: #D1D5DB;
-      --text-dark: #222222;
-      --text-muted: #555555;
-      --bg-page: #F4F5F7;
+      --text-dark: #1F2937;
+      --text-muted: #6B7280;
+      --bg-page: #EEF2F0;
+      --card-bg: #FFFFFF;
+      --radius-md: 12px;
+      --radius-sm: 8px;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     body {
-      background-color: var(--bg-page);
+      background: linear-gradient(135deg, #E8EFEA 0%, #F5F7F6 100%);
+      min-height: 100vh;
       display: flex;
       justify-content: center;
-      min-height: 100vh;
+      align-items: flex-start;
+      padding: 0;
       color: var(--text-dark);
     }
 
-    /* Container Mobile/Tablet estilo Power Apps */
+    /* Container responsivo: tela cheia no celular, card centralizado no computador */
     .app-shell {
       width: 100%;
-      max-width: 440px;
-      background: #FFFFFF;
       min-height: 100vh;
-      border-left: 1px solid #E5E7EB;
-      border-right: 1px solid #E5E7EB;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      background: var(--card-bg);
       display: flex;
       flex-direction: column;
-      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding: 32px 20px;
+        align-items: center;
+      }
+
+      .app-shell {
+        max-width: 780px;
+        min-height: auto;
+        border-radius: 18px;
+        box-shadow: 0 20px 45px rgba(30, 92, 50, 0.12);
+        border: 1px solid rgba(47, 131, 74, 0.15);
+      }
     }
 
     .screen {
       display: none;
       flex-direction: column;
       flex: 1;
-      padding: 20px 24px 32px;
-      animation: fadeIn 0.2s ease-in-out;
+      animation: fadeIn 0.22s ease-out;
     }
 
     .screen.active {
@@ -62,212 +76,324 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Cabeçalho da Home / Login */
-    .brand-header {
+    /* Banner Verde Institucional (garante contraste perfeito para logo branca) */
+    .brand-banner {
+      background: linear-gradient(135deg, var(--cmaa-green) 0%, var(--cmaa-green-dark) 100%);
+      color: #FFFFFF;
+      padding: 28px 24px 24px;
       text-align: center;
-      margin-top: 12px;
-      margin-bottom: 24px;
       position: relative;
+      border-bottom: 4px solid var(--cmaa-lime);
     }
 
-    .brand-header img {
-      max-width: 185px;
-      height: auto;
-      margin-bottom: 4px;
+    .brand-banner img {
+      max-height: 54px;
+      width: auto;
+      margin: 0 auto 8px;
+      display: block;
+      object-fit: contain;
     }
 
     .brand-tagline {
       font-size: 13px;
-      color: var(--text-dark);
+      color: rgba(255, 255, 255, 0.92);
+      letter-spacing: 0.4px;
       font-weight: 500;
     }
 
-    /* Botão Circular Voltar */
-    .btn-back {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 2px solid var(--cmaa-green);
-      background: #FFFFFF;
-      color: var(--cmaa-green);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: 0.15s;
-      flex-shrink: 0;
-    }
-
-    .btn-back:hover {
-      background: var(--cmaa-green);
-      color: #FFFFFF;
-    }
-
-    .btn-back-floating {
-      position: absolute;
-      top: 14px;
-      right: 18px;
-    }
-
-    /* Barra de Usuário Logado na Home */
-    .user-status-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #F8FAF9;
-      border: 1px solid #E2E8F0;
-      border-radius: 6px;
-      padding: 8px 12px;
-      margin-bottom: 16px;
-      font-size: 12px;
-    }
-
-    .user-status-bar span {
-      color: var(--text-muted);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      max-width: 260px;
-    }
-
-    .btn-logout {
-      background: none;
-      border: none;
-      color: #B91C1C;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 12px;
-    }
-
-    /* Cards da Home (Vouchers e Cafés) */
-    .home-cards {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      flex: 1;
-      justify-content: center;
-    }
-
-    .menu-card {
-      border: 1px solid #E5E7EB;
-      border-radius: 4px;
-      padding: 36px 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      cursor: pointer;
-      background: #FFFFFF;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-      transition: all 0.18s ease;
-    }
-
-    .menu-card:hover:not(.locked) {
-      border-color: var(--cmaa-green);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 14px rgba(47, 131, 74, 0.12);
-    }
-
-    .menu-card.locked {
-      opacity: 0.45;
-      cursor: not-allowed;
-      background: #F9FAFB;
-    }
-
-    .menu-card svg {
-      width: 68px;
-      height: 68px;
-      stroke: var(--cmaa-green);
-      fill: none;
-      stroke-width: 1.8;
-    }
-
-    .menu-card-title {
-      font-size: 20px;
-      font-weight: 400;
-      color: var(--cmaa-green);
-      letter-spacing: 0.5px;
-    }
-
-    .menu-card-badge {
-      font-size: 11px;
-      color: #B91C1C;
-      background: #FEE2E2;
-      padding: 2px 8px;
-      border-radius: 10px;
-      font-weight: 600;
-    }
-
-    /* Cabeçalho Interno (Vouchers / Cafés) */
+    /* Cabeçalho das telas internas */
     .sub-header {
+      background: linear-gradient(135deg, var(--cmaa-green) 0%, var(--cmaa-green-dark) 100%);
+      color: #FFFFFF;
+      padding: 16px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: 14px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid #F0F0F0;
+      border-bottom: 4px solid var(--cmaa-lime);
     }
 
     .sub-header-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 14px;
     }
 
     .sub-header-left img {
-      height: 28px;
+      height: 34px;
       width: auto;
+      object-fit: contain;
+    }
+
+    .sub-header-divider {
+      width: 1px;
+      height: 24px;
+      background: rgba(255, 255, 255, 0.3);
     }
 
     .sub-header-title {
-      font-size: 19px;
-      font-weight: 400;
-      color: var(--text-dark);
+      font-size: 18px;
+      font-weight: 600;
+      color: #FFFFFF;
+      letter-spacing: 0.2px;
     }
 
-    /* Formulários */
+    /* Botão Voltar no Cabeçalho Verde */
+    .btn-back {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .btn-back:hover {
+      background: #FFFFFF;
+      color: var(--cmaa-green-dark);
+      border-color: #FFFFFF;
+      transform: scale(1.05);
+    }
+
+    /* Área de Conteúdo */
+    .screen-body {
+      padding: 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 768px) {
+      .screen-body {
+        padding: 32px 36px;
+      }
+    }
+
+    /* Barra de Usuário Logado */
+    .user-status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--cmaa-green-light);
+      border: 1px solid rgba(47, 131, 74, 0.22);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 24px;
+      font-size: 13px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--cmaa-green-dark);
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-logout {
+      background: #FFFFFF;
+      border: 1px solid #FCA5A5;
+      color: #B91C1C;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 6px;
+      transition: 0.15s;
+    }
+
+    .btn-logout:hover {
+      background: #FEE2E2;
+    }
+
+    /* Cards da Home (1 coluna no celular, 2 colunas lado a lado no desktop) */
+    .home-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin: auto 0;
+    }
+
+    @media (min-width: 640px) {
+      .home-cards {
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+    }
+
+    .menu-card {
+      border: 1.5px solid #E5E7EB;
+      border-radius: var(--radius-md);
+      padding: 36px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      cursor: pointer;
+      background: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .menu-card:hover:not(.locked) {
+      border-color: var(--cmaa-green);
+      background: #FAFCFB;
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(47, 131, 74, 0.14);
+    }
+
+    .menu-card.locked {
+      opacity: 0.48;
+      cursor: not-allowed;
+      background: #F9FAFB;
+    }
+
+    .menu-card-icon-wrap {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: var(--cmaa-green-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+    }
+
+    .menu-card:hover:not(.locked) .menu-card-icon-wrap {
+      background: var(--cmaa-green);
+    }
+
+    .menu-card svg {
+      width: 38px;
+      height: 38px;
+      stroke: var(--cmaa-green);
+      fill: none;
+      stroke-width: 2;
+      transition: 0.2s;
+    }
+
+    .menu-card:hover:not(.locked) svg {
+      stroke: #FFFFFF;
+    }
+
+    .menu-card-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--cmaa-green-dark);
+      letter-spacing: 0.6px;
+    }
+
+    .menu-card-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .menu-card-badge {
+      font-size: 11px;
+      color: #991B1B;
+      background: #FEE2E2;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* Grid Responsivo de Formulários */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 18px 20px;
+      }
+      .col-span-2 {
+        grid-column: span 2;
+      }
+    }
+
     .form-group {
-      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
     }
 
     .form-group label {
-      display: block;
-      font-size: 14px;
-      color: var(--text-dark);
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
       margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .req-star {
+      color: #DC2626;
+      margin-left: 3px;
+    }
+
+    .field-hint {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .field-hint.valid {
+      color: var(--cmaa-green);
+      font-weight: 600;
+    }
+
+    .field-hint.invalid {
+      color: #DC2626;
     }
 
     .form-control {
       width: 100%;
-      height: 40px;
-      padding: 8px 12px;
-      border: 1px solid #BFC5CC;
-      border-radius: 2px;
+      height: 44px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border-gray);
+      border-radius: var(--radius-sm);
       font-size: 14px;
       color: var(--text-dark);
       background: #FFFFFF;
       outline: none;
-      transition: border-color 0.15s;
+      transition: all 0.15s;
     }
 
     .form-control:focus {
       border-color: var(--cmaa-green);
-      box-shadow: 0 0 0 2px rgba(47, 131, 74, 0.15);
+      box-shadow: 0 0 0 3px rgba(47, 131, 74, 0.14);
     }
 
-    select.form-control {
-      cursor: pointer;
+    .form-control.input-error {
+      border-color: #EF4444;
+      background-color: #FEF2F2;
+    }
+
+    .form-control.input-valid {
+      border-color: var(--cmaa-green);
     }
 
     /* Linha Matrícula + Botão QR Code */
     .qr-row {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
     }
 
@@ -279,13 +405,16 @@
       background-color: var(--cmaa-green);
       color: #FFFFFF;
       border: none;
-      border-radius: 4px;
-      height: 40px;
-      padding: 0 18px;
-      font-size: 14px;
+      border-radius: var(--radius-sm);
+      height: 44px;
+      padding: 0 16px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       transition: background 0.15s;
     }
 
@@ -293,56 +422,67 @@
       background-color: var(--cmaa-green-dark);
     }
 
-    /* Botão Login */
-    .btn-login-wrap {
-      display: flex;
-      justify-content: center;
-      margin-top: 24px;
+    /* Login Box */
+    .login-container {
+      max-width: 380px;
+      width: 100%;
+      margin: 12px auto;
     }
 
     .btn-primary {
       background-color: var(--cmaa-green);
       color: #FFFFFF;
       border: none;
-      border-radius: 4px;
-      height: 42px;
-      min-width: 170px;
+      border-radius: var(--radius-sm);
+      height: 46px;
+      width: 100%;
       padding: 0 24px;
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s;
+      transition: all 0.15s;
+      box-shadow: 0 4px 12px rgba(47, 131, 74, 0.22);
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background-color: var(--cmaa-green-dark);
+      transform: translateY(-1px);
     }
 
-    /* Rodapé de Ação do Formulário (Botão Validação + Ícone Disquete) */
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    /* Rodapé de Ação dos Formulários */
     .submit-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      margin-top: 22px;
+      gap: 12px;
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px solid #F3F4F6;
     }
 
     .btn-submit-status {
-      height: 42px;
-      min-width: 210px;
+      height: 46px;
+      min-width: 240px;
+      padding: 0 22px;
       border: none;
-      border-radius: 4px;
+      border-radius: var(--radius-sm);
       font-size: 14px;
       font-weight: 600;
       color: #FFFFFF;
-      background-color: var(--cmaa-pink-disabled);
+      background-color: var(--cmaa-disabled);
       cursor: not-allowed;
-      transition: background 0.2s;
+      transition: all 0.2s;
     }
 
     .btn-submit-status.ready {
       background-color: var(--cmaa-green);
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(47, 131, 74, 0.25);
     }
 
     .btn-submit-status.ready:hover {
@@ -350,49 +490,55 @@
     }
 
     .btn-save-icon {
-      background: none;
-      border: none;
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius-sm);
+      background: #F3F4F6;
+      border: 1px solid #E5E7EB;
       cursor: not-allowed;
-      color: #D8B4BE;
+      color: #9CA3AF;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 4px;
-      transition: color 0.2s;
+      transition: all 0.2s;
     }
 
     .btn-save-icon.ready {
+      background: var(--cmaa-green-light);
+      border-color: var(--cmaa-green);
       color: var(--cmaa-green);
       cursor: pointer;
     }
 
-    /* Alertas / Toast */
+    /* Alertas */
     .alert-box {
-      padding: 10px 12px;
-      border-radius: 4px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
       font-size: 13px;
-      margin-bottom: 14px;
+      font-weight: 500;
+      margin-bottom: 18px;
       display: none;
     }
 
     .alert-error {
-      background: #FEE2E2;
+      background: #FEF2F2;
       color: #991B1B;
       border: 1px solid #FCA5A5;
     }
 
     .alert-success {
-      background: #DCFCE7;
-      color: #166534;
-      border: 1px solid #86EFAC;
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #6EE7B7;
     }
 
-    /* Modal Leitor QR Code */
+    /* Modal QR Code */
     .modal-overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(17, 24, 39, 0.72);
+      backdrop-filter: blur(2px);
       z-index: 999;
       align-items: center;
       justify-content: center;
@@ -405,24 +551,25 @@
 
     .modal-box {
       background: #FFFFFF;
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       width: 100%;
-      max-width: 380px;
-      padding: 18px;
+      max-width: 390px;
+      padding: 22px;
       text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
     }
 
     .modal-box h3 {
       font-size: 16px;
-      margin-bottom: 12px;
-      color: var(--cmaa-green);
+      margin-bottom: 14px;
+      color: var(--cmaa-green-dark);
     }
 
     #qr-reader {
       width: 100%;
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       overflow: hidden;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
   </style>
 </head>
@@ -432,68 +579,83 @@
 
   <!-- ==================== TELA 1: LOGIN ==================== -->
   <section id="screen-login" class="screen active">
-    <div class="brand-header" style="margin-top: 32px;">
-      <img src="CMAA.png" alt="CMAA - Energia que transforma" onerror="this.style.display='none'; document.getElementById('fallback-logo-1').style.display='block';" />
-      <div id="fallback-logo-1" style="display:none; font-size:32px; font-weight:800; color:#111; letter-spacing:2px;">CMAA</div>
+    <div class="brand-banner">
+      <img src="CMAA.png" alt="CMAA - Energia que transforma" onerror="this.style.display='none'; document.getElementById('fb-logo-1').style.display='block';" />
+      <div id="fb-logo-1" style="display:none; font-size:30px; font-weight:800; letter-spacing:2px;">CMAA</div>
       <div class="brand-tagline">Energia que transforma</div>
     </div>
 
-    <div id="login-alert" class="alert-box alert-error"></div>
+    <div class="screen-body">
+      <div class="login-container">
+        <div id="login-alert" class="alert-box alert-error"></div>
 
-    <form id="form-login" style="margin-top: 20px;">
-      <div class="form-group">
-        <label for="login-email">Usuário (E-mail)</label>
-        <input type="email" id="login-email" class="form-control" placeholder="ex: larissa.sousa@cmaa.com.br" required />
-      </div>
+        <form id="form-login">
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label for="login-email">Usuário (E-mail)</label>
+            <input type="email" id="login-email" class="form-control" placeholder="seu.email@cmaa.ind.br" required />
+          </div>
 
-      <div class="form-group">
-        <label for="login-password">Senha</label>
-        <input type="password" id="login-password" class="form-control" placeholder="••••••••" required />
-      </div>
+          <div class="form-group" style="margin-bottom: 24px;">
+            <label for="login-password">Senha</label>
+            <input type="password" id="login-password" class="form-control" placeholder="••••••••" required />
+          </div>
 
-      <div class="btn-login-wrap">
-        <button type="submit" id="btn-login-submit" class="btn-primary">Login</button>
+          <button type="submit" id="btn-login-submit" class="btn-primary">Entrar no Sistema</button>
+        </form>
       </div>
-    </form>
+    </div>
   </section>
 
   <!-- ==================== TELA 2: HOME (MENU) ==================== -->
   <section id="screen-home" class="screen">
-    <div class="user-status-bar">
-      <span id="logged-user-label">Usuário autenticado</span>
-      <button type="button" class="btn-logout" onclick="fazerLogout()">Sair</button>
+    <div class="brand-banner">
+      <img src="CMAA.png" alt="CMAA - Energia que transforma" onerror="this.style.display='none'; document.getElementById('fb-logo-2').style.display='block';" />
+      <div id="fb-logo-2" style="display:none; font-size:30px; font-weight:800; letter-spacing:2px;">CMAA</div>
+      <div class="brand-tagline">Controle de Vouchers e Garrafas de Café</div>
     </div>
 
-    <div class="brand-header">
-      <img src="CMAA.png" alt="CMAA - Energia que transforma" onerror="this.style.display='none'; document.getElementById('fallback-logo-2').style.display='block';" />
-      <div id="fallback-logo-2" style="display:none; font-size:32px; font-weight:800; color:#111; letter-spacing:2px;">CMAA</div>
-      <div class="brand-tagline">Energia que transforma</div>
-    </div>
-
-    <div id="home-alert" class="alert-box alert-error"></div>
-
-    <div class="home-cards">
-      <!-- Card Vouchers -->
-      <div id="card-vouchers" class="menu-card" onclick="abrirTelaVouchers()">
-        <svg viewBox="0 0 24 24">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-          <polyline points="14 2 14 8 20 8"></polyline>
-          <line x1="8" y1="13" x2="16" y2="13"></line>
-          <line x1="8" y1="17" x2="14" y2="17"></line>
-        </svg>
-        <div class="menu-card-title">VOUCHERS</div>
-        <div id="badge-vouchers-lock" class="menu-card-badge" style="display:none;">Acesso não habilitado</div>
+    <div class="screen-body">
+      <div class="user-status-bar">
+        <div class="user-info">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <span id="logged-user-label">Usuário autenticado</span>
+        </div>
+        <button type="button" class="btn-logout" onclick="fazerLogout()">Sair</button>
       </div>
 
-      <!-- Card Cafés -->
-      <div id="card-cafes" class="menu-card" onclick="abrirTelaCafes()">
-        <svg viewBox="0 0 24 24">
-          <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path>
-          <path d="M7 2v20"></path>
-          <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path>
-        </svg>
-        <div class="menu-card-title">CAFÉS</div>
-        <div id="badge-cafes-lock" class="menu-card-badge" style="display:none;">Acesso não habilitado</div>
+      <div id="home-alert" class="alert-box alert-error"></div>
+
+      <div class="home-cards">
+        <!-- Card Vouchers -->
+        <div id="card-vouchers" class="menu-card" onclick="abrirTelaVouchers()">
+          <div class="menu-card-icon-wrap">
+            <svg viewBox="0 0 24 24">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="8" y1="13" x2="16" y2="13"></line>
+              <line x1="8" y1="17" x2="14" y2="17"></line>
+            </svg>
+          </div>
+          <div class="menu-card-title">VOUCHERS</div>
+          <div class="menu-card-desc">Registrar entrega de vouchers de alimentação</div>
+          <div id="badge-vouchers-lock" class="menu-card-badge" style="display:none;">Acesso não habilitado</div>
+        </div>
+
+        <!-- Card Cafés -->
+        <div id="card-cafes" class="menu-card" onclick="abrirTelaCafes()">
+          <div class="menu-card-icon-wrap">
+            <svg viewBox="0 0 24 24">
+              <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+              <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+              <line x1="6" y1="1" x2="6" y2="4"></line>
+              <line x1="10" y1="1" x2="10" y2="4"></line>
+              <line x1="14" y1="1" x2="14" y2="4"></line>
+            </svg>
+          </div>
+          <div class="menu-card-title">CAFÉS</div>
+          <div class="menu-card-desc">Registrar liberação de garrafas térmicas</div>
+          <div id="badge-cafes-lock" class="menu-card-badge" style="display:none;">Acesso não habilitado</div>
+        </div>
       </div>
     </div>
   </section>
@@ -503,76 +665,101 @@
     <div class="sub-header">
       <div class="sub-header-left">
         <img src="CMAA.png" alt="CMAA" onerror="this.style.display='none'" />
+        <div class="sub-header-divider"></div>
         <h2 class="sub-header-title">Entrega de Vouchers</h2>
       </div>
-      <button type="button" class="btn-back" title="Voltar" onclick="navegarPara('screen-home')">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      <button type="button" class="btn-back" title="Voltar ao Menu" onclick="navegarPara('screen-home')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
       </button>
     </div>
 
-    <div id="voucher-alert" class="alert-box"></div>
+    <div class="screen-body">
+      <div id="voucher-alert" class="alert-box"></div>
 
-    <form id="form-vouchers">
-      <div class="form-group">
-        <label for="v-data">Data da liberação do voucher</label>
-        <input type="date" id="v-data" class="form-control" required />
-      </div>
+      <form id="form-vouchers" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="v-data">Data da liberação <span class="req-star">*</span></label>
+            <input type="date" id="v-data" class="form-control" required />
+          </div>
 
-      <div class="form-group">
-        <label for="v-matricula">Matrícula do colaborador(a) / Nº da Empresa</label>
-        <div class="qr-row">
-          <input type="text" id="v-matricula" class="form-control" />
-          <button type="button" class="btn-qr" onclick="iniciarLeitorQR('v-matricula')">QR Code</button>
+          <div class="form-group">
+            <label for="v-unidade">Unidade <span class="req-star">*</span></label>
+            <select id="v-unidade" class="form-control">
+              <option value="UVT">UVT - Usina Vale do Tijuco</option>
+              <option value="UCP">UCP - Usina Canápolis</option>
+              <option value="UVP">UVP - Usina Vale do Pontal</option>
+            </select>
+          </div>
+
+          <div class="form-group col-span-2">
+            <label for="v-matricula">Matrícula do colaborador(a) / Nº da Empresa</label>
+            <div class="qr-row">
+              <input type="text" id="v-matricula" class="form-control" placeholder="Digite ou leia o QR Code" />
+              <button type="button" class="btn-qr" onclick="iniciarLeitorQR('v-matricula')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                QR Code
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group col-span-2">
+            <label for="v-nome">
+              <span>Nome do colaborador(a) <span class="req-star">*</span></span>
+              <span id="hint-v-nome" class="field-hint">Obrigatório</span>
+            </label>
+            <input type="text" id="v-nome" class="form-control" placeholder="Nome completo" oninput="validarFormVouchers()" />
+          </div>
+
+          <div class="form-group">
+            <label for="v-origem">Origem do Voucher <span class="req-star">*</span></label>
+            <select id="v-origem" class="form-control">
+              <option value="PROPRIO">PRÓPRIO</option>
+              <option value="VISITANTE">VISITANTE</option>
+              <option value="TERCEIRO">TERCEIRO</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="v-cc">
+              <span>Centro de Custo (9 dígitos) <span class="req-star">*</span></span>
+              <span id="hint-v-cc" class="field-hint">0/9 dígitos</span>
+            </label>
+            <input
+              type="text"
+              id="v-cc"
+              class="form-control"
+              inputmode="numeric"
+              maxlength="9"
+              placeholder="Ex: 101020304"
+              oninput="tratarCentroCusto(this)"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="v-motivo">
+              <span>Motivo da entrega <span class="req-star">*</span></span>
+              <span id="hint-v-motivo" class="field-hint">Obrigatório</span>
+            </label>
+            <input type="text" id="v-motivo" class="form-control" placeholder="Informe o motivo" oninput="validarFormVouchers()" />
+          </div>
+
+          <div class="form-group">
+            <label for="v-qtd">Quantidade de vouchers <span class="req-star">*</span></label>
+            <input type="number" id="v-qtd" class="form-control" min="1" value="1" />
+          </div>
         </div>
-      </div>
 
-      <div class="form-group">
-        <label for="v-nome">Insira o nome do colaborador(a)</label>
-        <input type="text" id="v-nome" class="form-control" oninput="validarFormVouchers()" />
-      </div>
-
-      <div class="form-group">
-        <label for="v-origem">Qual a origem do Voucher?</label>
-        <select id="v-origem" class="form-control">
-          <option value="PROPRIO">PRÓPRIO</option>
-          <option value="VISITANTE">VISITANTE</option>
-          <option value="TERCEIRO">TERCEIRO</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="v-cc">Qual o centro de custo?</label>
-        <input type="text" id="v-cc" class="form-control" />
-      </div>
-
-      <div class="form-group">
-        <label for="v-unidade">Qual a Unidade ?</label>
-        <select id="v-unidade" class="form-control">
-          <option value="UVT">UVT</option>
-          <option value="UCP">UCP</option>
-          <option value="UVP">UVP</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="v-motivo">Insira o motivo de entrega do voucher:</label>
-        <input type="text" id="v-motivo" class="form-control" />
-      </div>
-
-      <div class="form-group">
-        <label for="v-qtd">Insira a quantidade de vouchers entregues:</label>
-        <input type="number" id="v-qtd" class="form-control" min="1" value="1" />
-      </div>
-
-      <div class="submit-row">
-        <button type="submit" id="v-btn-status" class="btn-submit-status" disabled>Insira o Nome</button>
-        <button type="submit" id="v-btn-icon" class="btn-save-icon" disabled title="Salvar">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/>
-          </svg>
-        </button>
-      </div>
-    </form>
+        <div class="submit-row">
+          <button type="submit" id="v-btn-status" class="btn-submit-status" disabled>Insira o Nome</button>
+          <button type="submit" id="v-btn-icon" class="btn-save-icon" disabled title="Salvar Registro">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
   </section>
 
   <!-- ==================== TELA 4: GARRAFAS DE CAFÉ ==================== -->
@@ -580,87 +767,101 @@
     <div class="sub-header">
       <div class="sub-header-left">
         <img src="CMAA.png" alt="CMAA" onerror="this.style.display='none'" />
+        <div class="sub-header-divider"></div>
         <h2 class="sub-header-title">Garrafas de Café</h2>
       </div>
-      <button type="button" class="btn-back" title="Voltar" onclick="navegarPara('screen-home')">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      <button type="button" class="btn-back" title="Voltar ao Menu" onclick="navegarPara('screen-home')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
       </button>
     </div>
 
-    <div id="cafe-alert" class="alert-box"></div>
+    <div class="screen-body">
+      <div id="cafe-alert" class="alert-box"></div>
 
-    <form id="form-cafes">
-      <div class="form-group">
-        <label for="c-matricula">Insira a matrícula do colaborador(a)</label>
-        <div class="qr-row">
-          <input type="text" id="c-matricula" class="form-control" oninput="validarFormCafes()" />
-          <button type="button" class="btn-qr" onclick="iniciarLeitorQR('c-matricula')">QR Code</button>
+      <form id="form-cafes" novalidate>
+        <div class="form-grid">
+          <div class="form-group col-span-2">
+            <label for="c-matricula">
+              <span>Matrícula do colaborador(a) <span class="req-star">*</span></span>
+              <span id="hint-c-mat" class="field-hint">Obrigatório</span>
+            </label>
+            <div class="qr-row">
+              <input type="text" id="c-matricula" class="form-control" placeholder="Digite ou leia o QR Code" oninput="validarFormCafes()" />
+              <button type="button" class="btn-qr" onclick="iniciarLeitorQR('c-matricula')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                QR Code
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group col-span-2">
+            <label for="c-nome">
+              <span>Nome do colaborador(a) <span class="req-star">*</span></span>
+              <span id="hint-c-nome" class="field-hint">Obrigatório</span>
+            </label>
+            <input type="text" id="c-nome" class="form-control" placeholder="Nome completo" oninput="validarFormCafes()" />
+          </div>
+
+          <div class="form-group">
+            <label for="c-data">Data da liberação <span class="req-star">*</span></label>
+            <input type="date" id="c-data" class="form-control" required />
+          </div>
+
+          <div class="form-group">
+            <label for="c-unidade">Unidade <span class="req-star">*</span></label>
+            <select id="c-unidade" class="form-control">
+              <option value="UVT">UVT - Usina Vale do Tijuco</option>
+              <option value="UCP">UCP - Usina Canápolis</option>
+              <option value="UVP">UVP - Usina Vale do Pontal</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="c-volume">Volume de Café <span class="req-star">*</span></label>
+            <select id="c-volume" class="form-control">
+              <option value="Meio Litro">Meio Litro</option>
+              <option value="Um Litro">Um Litro</option>
+              <option value="Um Litro e Oitocentos">Um Litro e Oitocentos</option>
+              <option value="Dois Litros e Meio">Dois Litros e Meio</option>
+              <option value="Três Litros e Seiscentos">Três Litros e Seiscentos</option>
+              <option value="Cinco Litros">Cinco Litros</option>
+              <option value="Cinco Litros e Quatrocentos">Cinco Litros e Quatrocentos</option>
+              <option value="Cinco Litros e Setecentos">Cinco Litros e Setecentos</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="c-qtd">Quantidade de garrafas <span class="req-star">*</span></label>
+            <select id="c-qtd" class="form-control">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+              <option value="10">10</option>
+              <option value="11">11</option>
+              <option value="12">12</option>
+              <option value="13">13</option>
+              <option value="14">14</option>
+              <option value="15">15</option>
+            </select>
+          </div>
         </div>
-      </div>
 
-      <div class="form-group">
-        <label for="c-data">Qual a data da liberação?</label>
-        <input type="date" id="c-data" class="form-control" required />
-      </div>
-
-      <div class="form-group">
-        <label for="c-nome">Insira o nome do colaborador(a)</label>
-        <input type="text" id="c-nome" class="form-control" />
-      </div>
-
-      <div class="form-group">
-        <label for="c-volume">Qual o volume de Café?</label>
-        <select id="c-volume" class="form-control">
-          <option value="Meio Litro">Meio Litro</option>
-          <option value="Um Litro">Um Litro</option>
-          <option value="Um Litro e Oitocentos">Um Litro e Oitocentos</option>
-          <option value="Dois Litros e Meio">Dois Litros e Meio</option>
-          <option value="Três Litros e Seiscentos">Três Litros e Seiscentos</option>
-          <option value="Cinco Litros">Cinco Litros</option>
-          <option value="Cinco Litros e Quatrocentos">Cinco Litros e Quatrocentos</option>
-          <option value="Cinco Litros e Setecentos">Cinco Litros e Setecentos</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="c-qtd">Qual a quantidade de garrafas?</label>
-        <select id="c-qtd" class="form-control">
-          <option value="1">1</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
-          <option value="6">6</option>
-          <option value="7">7</option>
-          <option value="8">8</option>
-          <option value="9">9</option>
-          <option value="10">10</option>
-          <option value="11">11</option>
-          <option value="12">12</option>
-          <option value="13">13</option>
-          <option value="14">14</option>
-          <option value="15">15</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="c-unidade">Qual a Unidade ?</label>
-        <select id="c-unidade" class="form-control">
-          <option value="UVT">UVT</option>
-          <option value="UCP">UCP</option>
-          <option value="UVP">UVP</option>
-        </select>
-      </div>
-
-      <div class="submit-row">
-        <button type="submit" id="c-btn-status" class="btn-submit-status" disabled>Matrícula em Branco</button>
-        <button type="submit" id="c-btn-icon" class="btn-save-icon" disabled title="Salvar">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/>
-          </svg>
-        </button>
-      </div>
-    </form>
+        <div class="submit-row">
+          <button type="submit" id="c-btn-status" class="btn-submit-status" disabled>Matrícula em Branco</button>
+          <button type="submit" id="c-btn-icon" class="btn-save-icon" disabled title="Salvar Registro">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
   </section>
 
 </div>
@@ -676,7 +877,7 @@
 
 <script>
   // =========================================================================
-  // 1. CONFIGURAÇÃO DO SUPABASE (SUBSTITUA PELAS CHAVES DO SEU PROJETO)
+  // 1. CONFIGURAÇÃO DO SUPABASE
   // =========================================================================
   const SUPABASE_URL = 'https://bmsexgycpqokxcmdaoyh.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_3Eb-fHptepfnbgZkOVThGQ_3-QheEDQ';
@@ -685,7 +886,6 @@
   let perfilAtual = null;
   let html5QrCode = null;
 
-  // Define data de hoje nos campos de data
   function setDataHoje() {
     const hoje = new Date().toISOString().split('T')[0];
     document.getElementById('v-data').value = hoje;
@@ -710,55 +910,55 @@
   }
 
   // =========================================================================
-  // 2. AUTENTICAÇÃO E VERIFICAÇÃO DE HOMOLOGAÇÃO NO SUPABASE
+  // 2. AUTENTICAÇÃO E PERFIL
   // =========================================================================
   async function carregarPerfilEValidar(user) {
-    const { data: perfil, error } = await sb
-      .from('perfis_usuarios')
-      .select('*')
-      .eq('id', user.id)
-      .single();
+    try {
+      const { data: perfil, error } = await sb
+        .from('perfis_usuarios')
+        .select('*')
+        .eq('id', user.id)
+        .maybeSingle();
 
-    if (error || !perfil) {
-      await sb.auth.signOut();
-      mostrarAlerta('login-alert', 'Perfil não localizado. Solicite cadastro ao administrador.');
+      if (error) {
+        await sb.auth.signOut();
+        mostrarAlerta('login-alert', 'Erro ao validar perfil: ' + error.message);
+        navegarPara('screen-login');
+        return;
+      }
+
+      if (!perfil) {
+        await sb.auth.signOut();
+        mostrarAlerta('login-alert', 'Perfil não localizado. Solicite cadastro ao administrador.');
+        navegarPara('screen-login');
+        return;
+      }
+
+      if (!perfil.ativo) {
+        await sb.auth.signOut();
+        mostrarAlerta('login-alert', 'Acesso pendente de homologação. Contate Gente e Gestão.');
+        navegarPara('screen-login');
+        return;
+      }
+
+      perfilAtual = perfil;
+      document.getElementById('logged-user-label').textContent = perfil.nome || perfil.email;
+
+      const cardVouchers = document.getElementById('card-vouchers');
+      const badgeVouchers = document.getElementById('badge-vouchers-lock');
+      cardVouchers.classList.toggle('locked', !perfil.acesso_vouchers);
+      badgeVouchers.style.display = perfil.acesso_vouchers ? 'none' : 'inline-block';
+
+      const cardCafes = document.getElementById('card-cafes');
+      const badgeCafes = document.getElementById('badge-cafes-lock');
+      cardCafes.classList.toggle('locked', !perfil.acesso_cafes);
+      badgeCafes.style.display = perfil.acesso_cafes ? 'none' : 'inline-block';
+
+      navegarPara('screen-home');
+    } catch (err) {
+      mostrarAlerta('login-alert', 'Falha inesperada: ' + (err.message || err));
       navegarPara('screen-login');
-      return;
     }
-
-    // Bloqueia se o administrador ainda não homologou o usuário (ativo = false)
-    if (!perfil.ativo) {
-      await sb.auth.signOut();
-      mostrarAlerta('login-alert', 'Acesso pendente de homologação. Contate Gente e Gestão.');
-      navegarPara('screen-login');
-      return;
-    }
-
-    perfilAtual = perfil;
-    document.getElementById('logged-user-label').textContent = `${perfil.nome || perfil.email}`;
-
-    // Controla visualmente os cards conforme perfil no Supabase
-    const cardVouchers = document.getElementById('card-vouchers');
-    const badgeVouchers = document.getElementById('badge-vouchers-lock');
-    if (perfil.acesso_vouchers) {
-      cardVouchers.classList.remove('locked');
-      badgeVouchers.style.display = 'none';
-    } else {
-      cardVouchers.classList.add('locked');
-      badgeVouchers.style.display = 'inline-block';
-    }
-
-    const cardCafes = document.getElementById('card-cafes');
-    const badgeCafes = document.getElementById('badge-cafes-lock');
-    if (perfil.acesso_cafes) {
-      cardCafes.classList.remove('locked');
-      badgeCafes.style.display = 'none';
-    } else {
-      cardCafes.classList.add('locked');
-      badgeCafes.style.display = 'inline-block';
-    }
-
-    navegarPara('screen-home');
   }
 
   document.getElementById('form-login').addEventListener('submit', async (e) => {
@@ -775,7 +975,7 @@
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
 
     btn.disabled = false;
-    btn.textContent = 'Login';
+    btn.textContent = 'Entrar no Sistema';
 
     if (error) {
       mostrarAlerta('login-alert', 'Usuário ou senha inválidos.');
@@ -793,7 +993,7 @@
   }
 
   // =========================================================================
-  // 3. CONTROLE DE NAVEGAÇÃO POR PERFIL
+  // 3. NAVEGAÇÃO
   // =========================================================================
   function abrirTelaVouchers() {
     if (!perfilAtual || !perfilAtual.acesso_vouchers) {
@@ -816,46 +1016,132 @@
   }
 
   // =========================================================================
-  // 4. VALIDAÇÕES DINÂMICAS IGUAIS AO POWER APPS
+  // 4. VALIDAÇÕES RIGOROSAS (NOME, MOTIVO E CENTRO DE CUSTO 9 DÍGITOS)
   // =========================================================================
+  function tratarCentroCusto(input) {
+    // Mantém apenas dígitos e limita a 9 caracteres
+    input.value = input.value.replace(/\D/g, '').slice(0, 9);
+    validarFormVouchers();
+  }
+
   function validarFormVouchers() {
-    const nome = document.getElementById('v-nome').value.trim();
+    const nomeEl = document.getElementById('v-nome');
+    const ccEl = document.getElementById('v-cc');
+    const motivoEl = document.getElementById('v-motivo');
+
+    const nome = nomeEl.value.trim();
+    const cc = ccEl.value.trim();
+    const motivo = motivoEl.value.trim();
+
+    const hintNome = document.getElementById('hint-v-nome');
+    const hintCc = document.getElementById('hint-v-cc');
+    const hintMotivo = document.getElementById('hint-v-motivo');
+
     const btnStatus = document.getElementById('v-btn-status');
     const btnIcon = document.getElementById('v-btn-icon');
 
-    if (nome.length > 0) {
-      btnStatus.textContent = 'Salvar Registro';
-      btnStatus.classList.add('ready');
-      btnStatus.disabled = false;
-      btnIcon.classList.add('ready');
-      btnIcon.disabled = false;
-    } else {
+    const nomeValido = nome.length > 0;
+    const ccValido = /^\d{9}$/.test(cc);
+    const motivoValido = motivo.length > 0;
+
+    // Feedback visual por campo
+    hintNome.textContent = nomeValido ? 'OK' : 'Obrigatório';
+    hintNome.className = `field-hint ${nomeValido ? 'valid' : 'invalid'}`;
+    nomeEl.classList.toggle('input-valid', nomeValido);
+
+    hintCc.textContent = `${cc.length}/9 dígitos`;
+    hintCc.className = `field-hint ${ccValido ? 'valid' : (cc.length > 0 ? 'invalid' : '')}`;
+    ccEl.classList.toggle('input-valid', ccValido);
+    ccEl.classList.toggle('input-error', cc.length > 0 && !ccValido);
+
+    hintMotivo.textContent = motivoValido ? 'OK' : 'Obrigatório';
+    hintMotivo.className = `field-hint ${motivoValido ? 'valid' : 'invalid'}`;
+    motivoEl.classList.toggle('input-valid', motivoValido);
+
+    // Mensagem dinâmica no botão conforme regra pendente
+    if (!nomeValido) {
       btnStatus.textContent = 'Insira o Nome';
       btnStatus.classList.remove('ready');
       btnStatus.disabled = true;
       btnIcon.classList.remove('ready');
       btnIcon.disabled = true;
+      return false;
     }
+
+    if (!ccValido) {
+      btnStatus.textContent = 'Centro de Custo (9 dígitos)';
+      btnStatus.classList.remove('ready');
+      btnStatus.disabled = true;
+      btnIcon.classList.remove('ready');
+      btnIcon.disabled = true;
+      return false;
+    }
+
+    if (!motivoValido) {
+      btnStatus.textContent = 'Insira o Motivo';
+      btnStatus.classList.remove('ready');
+      btnStatus.disabled = true;
+      btnIcon.classList.remove('ready');
+      btnIcon.disabled = true;
+      return false;
+    }
+
+    btnStatus.textContent = 'Salvar Registro';
+    btnStatus.classList.add('ready');
+    btnStatus.disabled = false;
+    btnIcon.classList.add('ready');
+    btnIcon.disabled = false;
+    return true;
   }
 
   function validarFormCafes() {
-    const matricula = document.getElementById('c-matricula').value.trim();
+    const matEl = document.getElementById('c-matricula');
+    const nomeEl = document.getElementById('c-nome');
+
+    const matricula = matEl.value.trim();
+    const nome = nomeEl.value.trim();
+
+    const hintMat = document.getElementById('hint-c-mat');
+    const hintNome = document.getElementById('hint-c-nome');
+
     const btnStatus = document.getElementById('c-btn-status');
     const btnIcon = document.getElementById('c-btn-icon');
 
-    if (matricula.length > 0) {
-      btnStatus.textContent = 'Salvar Registro';
-      btnStatus.classList.add('ready');
-      btnStatus.disabled = false;
-      btnIcon.classList.add('ready');
-      btnIcon.disabled = false;
-    } else {
+    const matValida = matricula.length > 0;
+    const nomeValido = nome.length > 0;
+
+    hintMat.textContent = matValida ? 'OK' : 'Obrigatório';
+    hintMat.className = `field-hint ${matValida ? 'valid' : 'invalid'}`;
+    matEl.classList.toggle('input-valid', matValida);
+
+    hintNome.textContent = nomeValido ? 'OK' : 'Obrigatório';
+    hintNome.className = `field-hint ${nomeValido ? 'valid' : 'invalid'}`;
+    nomeEl.classList.toggle('input-valid', nomeValido);
+
+    if (!matValida) {
       btnStatus.textContent = 'Matrícula em Branco';
       btnStatus.classList.remove('ready');
       btnStatus.disabled = true;
       btnIcon.classList.remove('ready');
       btnIcon.disabled = true;
+      return false;
     }
+
+    if (!nomeValido) {
+      btnStatus.textContent = 'Insira o Nome';
+      btnStatus.classList.remove('ready');
+      btnStatus.disabled = true;
+      btnIcon.classList.remove('ready');
+      btnIcon.disabled = true;
+      return false;
+    }
+
+    btnStatus.textContent = 'Salvar Registro';
+    btnStatus.classList.add('ready');
+    btnStatus.disabled = false;
+    btnIcon.classList.add('ready');
+    btnIcon.disabled = false;
+    return true;
   }
 
   // =========================================================================
@@ -864,6 +1150,11 @@
   document.getElementById('form-vouchers').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!perfilAtual?.acesso_vouchers) return;
+
+    if (!validarFormVouchers()) {
+      mostrarAlerta('voucher-alert', 'Preencha Nome, Motivo e o Centro de Custo com exatamente 9 dígitos.', 'error');
+      return;
+    }
 
     const btnStatus = document.getElementById('v-btn-status');
     btnStatus.disabled = true;
@@ -902,6 +1193,11 @@
     e.preventDefault();
     if (!perfilAtual?.acesso_cafes) return;
 
+    if (!validarFormCafes()) {
+      mostrarAlerta('cafe-alert', 'Preencha a Matrícula e o Nome do colaborador(a) antes de salvar.', 'error');
+      return;
+    }
+
     const btnStatus = document.getElementById('c-btn-status');
     btnStatus.disabled = true;
     btnStatus.textContent = 'Salvando...';
@@ -931,7 +1227,7 @@
   });
 
   // =========================================================================
-  // 6. LEITOR DE QR CODE VIA CÂMERA DO CELULAR/TABLET
+  // 6. LEITOR DE QR CODE
   // =========================================================================
   function iniciarLeitorQR(targetInputId) {
     const modal = document.getElementById('qr-modal');
@@ -963,7 +1259,6 @@
     }
   }
 
-  // Verifica se já existe sessão ativa ao abrir a página
   window.addEventListener('DOMContentLoaded', async () => {
     setDataHoje();
     const { data: { session } } = await sb.auth.getSession();
